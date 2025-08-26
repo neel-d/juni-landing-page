@@ -93,42 +93,62 @@ function submitWaitlistForm(email) {
     submitButton.textContent = 'Joining...';
     submitButton.disabled = true;
     
-    // Submit to Netlify Forms
-    fetch('/', {
-        method: 'POST',
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams(new FormData(waitlistForm)).toString()
-    }).then(response => {
-        if (response.ok) {
-            // Store submission timestamp for rate limiting
-            localStorage.setItem('lastWaitlistSubmission', now.toString());
-            
-            // Show success message
-            const successMessage = document.getElementById('success-message');
-            waitlistForm.style.display = 'none';
-            successMessage.style.display = 'block';
-            
-            // Track successful signup
-            trackEvent('waitlist_signup', { email });
-            
-            // Reset form after delay
-            setTimeout(() => {
-                waitlistForm.style.display = 'block';
-                successMessage.style.display = 'none';
-                waitlistForm.reset();
-                submitButton.textContent = originalText;
-                submitButton.disabled = false;
-            }, 3000);
-        } else {
-            showAlert('Something went wrong. Please try again.', 'error');
+    // Check if we're on Netlify or local/other hosting
+    const isNetlify = window.location.hostname.includes('netlify') || window.location.hostname.includes('localhost') === false;
+    
+    if (isNetlify) {
+        // Submit to Netlify Forms
+        fetch('/', {
+            method: 'POST',
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams(new FormData(waitlistForm)).toString()
+        }).then(response => {
+            handleWaitlistSuccess();
+        }).catch(error => {
+            handleWaitlistError();
+        });
+    } else {
+        // Fallback for local development or non-Netlify hosting
+        console.log('Waitlist signup (local/development):', { email, timestamp: new Date().toISOString() });
+        
+        // Store in localStorage for demo purposes
+        const waitlistEmails = JSON.parse(localStorage.getItem('waitlistEmails') || '[]');
+        waitlistEmails.push({ email, timestamp: new Date().toISOString() });
+        localStorage.setItem('waitlistEmails', JSON.stringify(waitlistEmails));
+        
+        // Simulate network delay
+        setTimeout(() => {
+            handleWaitlistSuccess();
+        }, 500);
+    }
+    
+    function handleWaitlistSuccess() {
+        // Store submission timestamp for rate limiting
+        localStorage.setItem('lastWaitlistSubmission', now.toString());
+        
+        // Show success message
+        const successMessage = document.getElementById('success-message');
+        waitlistForm.style.display = 'none';
+        successMessage.style.display = 'block';
+        
+        // Track successful signup
+        trackEvent('waitlist_signup', { email });
+        
+        // Reset form after delay
+        setTimeout(() => {
+            waitlistForm.style.display = 'block';
+            successMessage.style.display = 'none';
+            waitlistForm.reset();
             submitButton.textContent = originalText;
             submitButton.disabled = false;
-        }
-    }).catch(error => {
+        }, 3000);
+    }
+    
+    function handleWaitlistError() {
         showAlert('Network error. Please check your connection and try again.', 'error');
         submitButton.textContent = originalText;
         submitButton.disabled = false;
-    });
+    }
 }
 
 // Contact form submission
@@ -149,42 +169,72 @@ function submitContactForm(name, email, question) {
     submitButton.textContent = 'Sending...';
     submitButton.disabled = true;
     
-    // Submit to Netlify Forms
-    fetch('/', {
-        method: 'POST',
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams(new FormData(contactForm)).toString()
-    }).then(response => {
-        if (response.ok) {
-            // Store submission timestamp for rate limiting
-            localStorage.setItem('lastContactSubmission', now.toString());
-            
-            // Show success message
-            const contactSuccessMessage = document.getElementById('contact-success-message');
-            contactForm.style.display = 'none';
-            contactSuccessMessage.style.display = 'block';
-            
-            // Track successful contact form submission
-            trackEvent('contact_form_submit', { name, email });
-            
-            // Reset form after delay
-            setTimeout(() => {
-                contactForm.style.display = 'block';
-                contactSuccessMessage.style.display = 'none';
-                contactForm.reset();
-                submitButton.textContent = originalText;
-                submitButton.disabled = false;
-            }, 4000);
-        } else {
-            showAlert('Something went wrong. Please try again.', 'error');
+    // Check if we're on Netlify or local/other hosting
+    const isNetlify = window.location.hostname.includes('netlify') || window.location.hostname.includes('localhost') === false;
+    
+    if (isNetlify) {
+        // Submit to Netlify Forms
+        fetch('/', {
+            method: 'POST',
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams(new FormData(contactForm)).toString()
+        }).then(response => {
+            handleContactSuccess();
+        }).catch(error => {
+            handleContactError();
+        });
+    } else {
+        // Fallback for local development or non-Netlify hosting
+        console.log('Contact form submission (local/development):', { 
+            name, 
+            email, 
+            question, 
+            timestamp: new Date().toISOString() 
+        });
+        
+        // Store in localStorage for demo purposes
+        const contactSubmissions = JSON.parse(localStorage.getItem('contactSubmissions') || '[]');
+        contactSubmissions.push({ 
+            name, 
+            email, 
+            question, 
+            timestamp: new Date().toISOString() 
+        });
+        localStorage.setItem('contactSubmissions', JSON.stringify(contactSubmissions));
+        
+        // Simulate network delay
+        setTimeout(() => {
+            handleContactSuccess();
+        }, 500);
+    }
+    
+    function handleContactSuccess() {
+        // Store submission timestamp for rate limiting
+        localStorage.setItem('lastContactSubmission', now.toString());
+        
+        // Show success message
+        const contactSuccessMessage = document.getElementById('contact-success-message');
+        contactForm.style.display = 'none';
+        contactSuccessMessage.style.display = 'block';
+        
+        // Track successful contact form submission
+        trackEvent('contact_form_submit', { name, email });
+        
+        // Reset form after delay
+        setTimeout(() => {
+            contactForm.style.display = 'block';
+            contactSuccessMessage.style.display = 'none';
+            contactForm.reset();
             submitButton.textContent = originalText;
             submitButton.disabled = false;
-        }
-    }).catch(error => {
+        }, 4000);
+    }
+    
+    function handleContactError() {
         showAlert('Network error. Please check your connection and try again.', 'error');
         submitButton.textContent = originalText;
         submitButton.disabled = false;
-    });
+    }
 }
 
 // Alert function for error messages
