@@ -77,88 +77,114 @@ function isValidEmail(email) {
 
 // Waitlist form submission
 function submitWaitlistForm(email) {
+    // Simple rate limiting - prevent multiple submissions within 30 seconds
+    const lastSubmission = localStorage.getItem('lastWaitlistSubmission');
+    const now = Date.now();
+    if (lastSubmission && (now - lastSubmission) < 30000) {
+        showAlert('Please wait before submitting again.', 'error');
+        return;
+    }
+    
     const submitButton = document.querySelector('.cta-button');
     const originalText = submitButton.textContent;
+    const waitlistForm = document.getElementById('waitlist-form');
     
     // Show loading state
     submitButton.textContent = 'Joining...';
     submitButton.disabled = true;
     
-    // Simulate API call delay
-    setTimeout(() => {
-        // In a real application, you would send this data to your backend
-        console.log('Waitlist signup:', { email, timestamp: new Date().toISOString() });
-        
-        // Store in localStorage for demo purposes
-        const waitlistEmails = JSON.parse(localStorage.getItem('waitlistEmails') || '[]');
-        waitlistEmails.push({ email, timestamp: new Date().toISOString() });
-        localStorage.setItem('waitlistEmails', JSON.stringify(waitlistEmails));
-        
-        // Show success message
-        const waitlistForm = document.getElementById('waitlist-form');
-        const successMessage = document.getElementById('success-message');
-        
-        waitlistForm.style.display = 'none';
-        successMessage.style.display = 'block';
-        
-        // Reset form and button after delay
-        setTimeout(() => {
-            waitlistForm.style.display = 'block';
-            successMessage.style.display = 'none';
-            waitlistForm.reset();
+    // Submit to Netlify Forms
+    fetch('/', {
+        method: 'POST',
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(new FormData(waitlistForm)).toString()
+    }).then(response => {
+        if (response.ok) {
+            // Store submission timestamp for rate limiting
+            localStorage.setItem('lastWaitlistSubmission', now.toString());
+            
+            // Show success message
+            const successMessage = document.getElementById('success-message');
+            waitlistForm.style.display = 'none';
+            successMessage.style.display = 'block';
+            
+            // Track successful signup
+            trackEvent('waitlist_signup', { email });
+            
+            // Reset form after delay
+            setTimeout(() => {
+                waitlistForm.style.display = 'block';
+                successMessage.style.display = 'none';
+                waitlistForm.reset();
+                submitButton.textContent = originalText;
+                submitButton.disabled = false;
+            }, 3000);
+        } else {
+            showAlert('Something went wrong. Please try again.', 'error');
             submitButton.textContent = originalText;
             submitButton.disabled = false;
-        }, 3000);
-        
-    }, 1500);
+        }
+    }).catch(error => {
+        showAlert('Network error. Please check your connection and try again.', 'error');
+        submitButton.textContent = originalText;
+        submitButton.disabled = false;
+    });
 }
 
 // Contact form submission
 function submitContactForm(name, email, question) {
+    // Simple rate limiting - prevent multiple submissions within 30 seconds
+    const lastSubmission = localStorage.getItem('lastContactSubmission');
+    const now = Date.now();
+    if (lastSubmission && (now - lastSubmission) < 30000) {
+        showAlert('Please wait before submitting again.', 'error');
+        return;
+    }
+    
     const submitButton = document.querySelector('.submit-button');
     const originalText = submitButton.textContent;
+    const contactForm = document.getElementById('contact-form');
     
     // Show loading state
     submitButton.textContent = 'Sending...';
     submitButton.disabled = true;
     
-    // Simulate API call delay
-    setTimeout(() => {
-        // In a real application, you would send this data to your backend
-        console.log('Contact form submission:', { 
-            name, 
-            email, 
-            question, 
-            timestamp: new Date().toISOString() 
-        });
-        
-        // Store in localStorage for demo purposes
-        const contactSubmissions = JSON.parse(localStorage.getItem('contactSubmissions') || '[]');
-        contactSubmissions.push({ 
-            name, 
-            email, 
-            question, 
-            timestamp: new Date().toISOString() 
-        });
-        localStorage.setItem('contactSubmissions', JSON.stringify(contactSubmissions));
-        
-        // Show success message
-        const contactForm = document.getElementById('contact-form');
-        const contactSuccessMessage = document.getElementById('contact-success-message');
-        
-        contactForm.style.display = 'none';
-        contactSuccessMessage.style.display = 'block';
-        
-        // Reset form and button after delay
-        setTimeout(() => {
-            contactForm.style.display = 'block';
-            contactSuccessMessage.style.display = 'none';
-            contactForm.reset();
+    // Submit to Netlify Forms
+    fetch('/', {
+        method: 'POST',
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(new FormData(contactForm)).toString()
+    }).then(response => {
+        if (response.ok) {
+            // Store submission timestamp for rate limiting
+            localStorage.setItem('lastContactSubmission', now.toString());
+            
+            // Show success message
+            const contactSuccessMessage = document.getElementById('contact-success-message');
+            contactForm.style.display = 'none';
+            contactSuccessMessage.style.display = 'block';
+            
+            // Track successful contact form submission
+            trackEvent('contact_form_submit', { name, email });
+            
+            // Reset form after delay
+            setTimeout(() => {
+                contactForm.style.display = 'block';
+                contactSuccessMessage.style.display = 'none';
+                contactForm.reset();
+                submitButton.textContent = originalText;
+                submitButton.disabled = false;
+            }, 4000);
+        } else {
+            showAlert('Something went wrong. Please try again.', 'error');
             submitButton.textContent = originalText;
             submitButton.disabled = false;
-        }, 4000);
-        
-    }, 1500);
+        }
+    }).catch(error => {
+        showAlert('Network error. Please check your connection and try again.', 'error');
+        submitButton.textContent = originalText;
+        submitButton.disabled = false;
+    });
 }
 
 // Alert function for error messages
