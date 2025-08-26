@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Juni</title>
+    <meta name="description" content="Get in touch with the Juni team. We'd love to hear from you!">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="nav-container">
+                <div class="logo">
+                    <h1><a href="index.html">Juni</a></h1>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="contact.html" class="nav-link active">Contact Us</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="contact-section">
+            <div class="container">
+                <div class="contact-header">
+                    <h1>Contact Us</h1>
+                    <p>We'd love to hear from you! Send us a message and we'll get back to you as soon as possible.</p>
+                </div>
+
+                <div class="contact-content">
+                    <div class="contact-form-container">
+                        <form id="contact-form" class="contact-form">
+                            <div class="form-group">
+                                <label for="name">Name *</label>
+                                <input type="text" id="name" name="name" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="contact-email">Email *</label>
+                                <input type="email" id="contact-email" name="email" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="question">Question *</label>
+                                <textarea id="question" name="question" rows="6" required></textarea>
+                            </div>
+
+                            <button type="submit" class="submit-button">Send Message</button>
+                        </form>
+
+                        <div id="contact-success-message" class="success-message" style="display: none;">
+                            <h3>Message Sent!</h3>
+                            <p>Thank you for reaching out. We'll get back to you within 24 hours.</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-info">
+                        <div class="info-card">
+                            <h3>Get in Touch</h3>
+                            <div class="info-item">
+                                <div class="info-icon">📧</div>
+                                <div class="info-text">
+                                    <h4>Email</h4>
+                                    <p>hello@juni.app</p>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-icon">⏰</div>
+                                <div class="info-text">
+                                    <h4>Response Time</h4>
+                                    <p>Within 24 hours</p>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-icon">🤖</div>
+                                <div class="info-text">
+                                    <h4>About Juni</h4>
+                                    <p>Your 24×7 smart parenting assistant, powered by AI to reduce new parents' mental load.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Juni. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
